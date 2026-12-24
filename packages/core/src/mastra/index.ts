@@ -5672,10 +5672,12 @@ export class Mastra<
    * ```
    */
   public getScorerById<TScorerName extends keyof TScorers>(id: TScorers[TScorerName]['id']): TScorers[TScorerName] {
-    for (const [_key, value] of Object.entries(this.#scorers ?? {})) {
-      if (value.id === id || value?.name === id) {
-        return value as TScorers[TScorerName];
-      }
+    const scorers = Object.values(this.#scorers ?? {});
+    // An exact ID match wins over a name match, so a scorer whose name happens
+    // to equal another scorer's ID can't be returned in its place.
+    const scorer = scorers.find(value => value.id === id) ?? scorers.find(value => value?.name === id);
+    if (scorer) {
+      return scorer as TScorers[TScorerName];
     }
 
     const error = new MastraError({

@@ -61,6 +61,20 @@ describe('Scorer Registration', () => {
     expect(registered.id).toBe('my-scorer');
   });
 
+  it('getScorerById prefers an exact ID match over a name match', () => {
+    const scorerA = createScorer({ id: 'scorer-a', name: 'target-id', description: 'A' }).generateScore(() => 0);
+    const scorerB = createScorer({ id: 'target-id', name: 'B', description: 'B' }).generateScore(() => 1);
+
+    const mastra = new Mastra({
+      logger: false,
+      scorers: { first: scorerA, second: scorerB },
+    });
+
+    expect(mastra.getScorerById('target-id')).toBe(scorerB);
+    expect(mastra.getScorerById('scorer-a')).toBe(scorerA);
+    expect(mastra.getScorerById('B')).toBe(scorerB);
+  });
+
   it('should make agent-level scorers findable by getScorerById', async () => {
     const scorer = createTestScorer('findable-scorer');
 
